@@ -1,0 +1,86 @@
+[
+  {
+    "day_number": 1,
+    "date_str": "12.29",
+    "start_city": "昆明长水机场",
+    "end_city": "昆明滇池/海埂",
+    "toll": 15,
+    "fuel": 45,
+    "lodging": 175,
+    "food": 100,
+    "other": 3200,
+    "extraItems": []
+  },
+  {
+    "day_number": 2,
+    "date_str": "12.30",
+    "start_city": "昆明海埂大坝",
+    "end_city": "大理古城",
+    "toll": 195,
+    "fuel": 50,
+    "lodging": 190,
+    "food": 100,
+    "other": 10,
+    "extraItems": []
+  },
+  {
+    "day_number": 3,
+    "date_str": "12.31",
+    "start_city": "大理古城",
+    "end_city": "大理（苍山·跨年夜）",
+    "toll": 0,
+    "fuel": 0,
+    "lodging": 210,
+    "food": 100,
+    "other": 175,
+    "extraItems": []
+  },
+  {
+    "day_number": 4,
+    "date_str": "01.01",
+    "start_city": "大理海西",
+    "end_city": "环洱海大闭环",
+    "toll": 0,
+    "fuel": 45,
+    "lodging": 210,
+    "food": 100,
+    "other": 30,
+    "extraItems": []
+  },
+  {
+    "day_number": 5,
+    "date_str": "01.02",
+    "start_city": "大理古城",
+    "end_city": "丽江古城/白沙",
+    "toll": 90,
+    "fuel": 0,
+    "lodging": 195,
+    "food": 100,
+    "other": 0,
+    "extraItems": []
+  },
+  {
+    "day_number": 6,
+    "date_str": "01.03",
+    "start_city": "丽江古城",
+    "end_city": "玉龙雪山·蓝月谷",
+    "toll": 0,
+    "fuel": 0,
+    "lodging": 195,
+    "food": 100,
+    "other": 490,
+    "extraItems": []
+  },
+  {
+    "day_number": 7,
+    "date_str": "01.04",
+    "start_city": "丽江古城",
+    "end_city": "丽江三义机场✈️杭州",
+    "toll": 0,
+    "fuel": 20,
+    "lodging": 0,
+    "food": 100,
+    "other": 0,
+    "extraItems": []
+  }
+]
