@@ -97,8 +97,8 @@ export default function App() {
   const [activeDayNumber, setActiveDayNumber] = useState(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
 
-  // Mobile Responsive View Mode ('list' | 'map')
-  const [mobileViewMode, setMobileViewMode] = useState('list');
+  // Mobile Responsive View Mode ('map' | 'list') - Default to 'map' full-route overview on mobile!
+  const [mobileViewMode, setMobileViewMode] = useState('map');
 
   // Desktop Collapsible Rail + Expense Modal + Weather Sync + Prep Checks
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -566,8 +566,11 @@ export default function App() {
   const modalDayObj = days.find((d) => d.day_number === expenseModalDayNum);
   const modalBudgetObj = dailyBudgets.find((b) => b.day_number === expenseModalDayNum);
 
-  // Mobile bottom drawer info when viewing Map on mobile
-  const mobileDrawerDay = days.find((d) => d.day_number === (activeDayNumber || 1)) || days[0];
+  // Mobile bottom drawer info when viewing Map on mobile (supports null = 全览状态 AND selected single day!)
+  const mobileDrawerDay =
+    activeDayNumber !== null && activeDayNumber !== undefined
+      ? days.find((d) => d.day_number === activeDayNumber)
+      : null;
   const mobileDrawerBudget = dailyBudgets.find((b) => b.day_number === mobileDrawerDay?.day_number);
   const mobileDrawerSum = mobileDrawerBudget
     ? Math.round(
@@ -796,11 +799,12 @@ export default function App() {
               onExpandSidebar={() => setIsSidebarCollapsed(false)}
               dailyBudgets={dailyBudgets}
               onOpenExpenseModal={(dayNum) => setExpenseModalDayNum(dayNum)}
+              isVisible={mobileViewMode === 'map'}
             />
           </div>
 
-          {/* MOBILE BOTTOM ACTIVE-DAY DRAWER (shown right under map in mobile map mode) */}
-          {mobileDrawerDay && (
+          {/* MOBILE BOTTOM DRAWER: Full-Overview Compact Bar vs Single-Day Action Drawer */}
+          {mobileDrawerDay ? (
             <div className="md:hidden bg-slate-900 border-t border-amber-500/40 px-3 py-2.5 shrink-0 z-20 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center space-x-2 min-w-0">
@@ -811,9 +815,12 @@ export default function App() {
                     {mobileDrawerDay.date_str} · {mobileDrawerDay.start_city} → {mobileDrawerDay.end_city}
                   </span>
                 </div>
-                <span className="text-[11px] font-bold text-cyan-300 shrink-0">
-                  {mobileDrawerDay.end_weather?.split(' ')[0]} {mobileDrawerDay.end_temp}
-                </span>
+                <button
+                  onClick={() => handleSelectDay(null)}
+                  className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-bold shrink-0"
+                >
+                  返回全览
+                </button>
               </div>
 
               {mobileDrawerPrepHint && (
@@ -855,6 +862,26 @@ export default function App() {
                   展开全天详情
                 </button>
               </div>
+            </div>
+          ) : (
+            <div className="md:hidden bg-slate-900/95 border-t border-slate-800 px-3 py-2 shrink-0 z-20 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-amber-300 truncate">
+                  🗺️ 全程 1~{days.length} 段路线总览（点击地图数字或段条看单日）
+                </div>
+                <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                  {currentPlan?.subtitle || currentPlan?.transport_mode}
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setActiveTab('timeline');
+                  setMobileViewMode('list');
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-amber-500 text-dark-900 text-[11px] font-extrabold shrink-0 shadow"
+              >
+                看逐日列表
+              </button>
             </div>
           )}
         </main>

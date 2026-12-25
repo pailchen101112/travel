@@ -46,7 +46,7 @@ function getSegmentLabelPosition(coords = []) {
 }
 
 export default function MapView({
-  currentPlanId = 'plan-yn-ev',
+  currentPlanId = 'plan-sc7-booked',
   days = [],
   pois = [],
   focusTarget,
@@ -57,17 +57,42 @@ export default function MapView({
   onExpandSidebar,
   dailyBudgets = [],
   onOpenExpenseModal,
+  isVisible = true,
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const layersRef = useRef({});
   const markersGroupRef = useRef(null);
   const routeLayersGroupRef = useRef(null);
+  const wasHiddenRef = useRef(false);
 
   const [activeTileLayer, setActiveTileLayer] = useState('amap_road');
   const [showWeatherPins, setShowWeatherPins] = useState(true);
 
-  const planSegments = TRAJECTORIES_BY_PLAN[currentPlanId] || TRAJECTORIES_BY_PLAN['plan-yn-ev'] || [];
+  const planSegments =
+    TRAJECTORIES_BY_PLAN[currentPlanId] || TRAJECTORIES_BY_PLAN['plan-sc7-booked'] || [];
+
+  const getResponsivePadding = () => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    return isMobile ? [24, 28] : [55, 55];
+  };
+
+  const fitCurrentRouteOverview = (animate = false) => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    map.invalidateSize({ animate: false });
+    const segs =
+      TRAJECTORIES_BY_PLAN[currentPlanId] || TRAJECTORIES_BY_PLAN['plan-sc7-booked'] || [];
+    const allCoords = segs.flatMap((s) => s.coords || []);
+    if (allCoords.length >= 2) {
+      map.fitBounds(L.latLngBounds(allCoords), {
+        padding: getResponsivePadding(),
+        maxZoom: 10,
+        animate,
+        duration: animate ? 0.6 : 0,
+      });
+    }
+  };
 
   const parseCoords = (str) => {
     if (!str) return null;
@@ -86,8 +111,8 @@ export default function MapView({
     layersRef.current = layers;
 
     const map = L.map(mapContainerRef.current, {
-      center: [25.8, 101.2],
-      zoom: 8,
+      center: [31.65, 103.65],
+      zoom: 7,
       zoomControl: false,
       layers: [layers.amap_road],
     });
@@ -97,8 +122,26 @@ export default function MapView({
     markersGroupRef.current = L.featureGroup().addTo(map);
     mapInstanceRef.current = map;
 
-    const ro = new ResizeObserver(() => {
+    // Fit full route overview right after initial layout
+    setTimeout(() => {
+      if (mapContainerRef.current && mapContainerRef.current.offsetWidth > 0) {
+        fitCurrentRouteOverview(false);
+      } else {
+        wasHiddenRef.current = true;
+      }
+    }, 60);
+
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect || rect.width === 0 || rect.height === 0) {
+        wasHiddenRef.current = true;
+        return;
+      }
       map.invalidateSize({ animate: false });
+      if (wasHiddenRef.current) {
+        wasHiddenRef.current = false;
+        fitCurrentRouteOverview(false);
+      }
     });
     ro.observe(mapContainerRef.current);
 
@@ -109,15 +152,19 @@ export default function MapView({
     };
   }, []);
 
-  // Auto fit bounds when switching plans
+  // Auto fit full overview bounds when switching plans OR when mobile map tab becomes visible
   useEffect(() => {
     const map = mapInstanceRef.current;
-    if (!map) return;
-    const allCoords = planSegments.flatMap((s) => s.coords || []);
-    if (allCoords.length >= 2) {
-      map.fitBounds(L.latLngBounds(allCoords), { padding: [55, 55], animate: true, duration: 0.8 });
-    }
-  }, [currentPlanId]);
+    if (!map || !isVisible) return;
+    const timer = setTimeout(() => {
+      if (!focusTarget) {
+        fitCurrentRouteOverview(false);
+      } else {
+        map.invalidateSize({ animate: false });
+      }
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [currentPlanId, isVisible]);
 
   const switchLayer = (type) => {
     const map = mapInstanceRef.current;
@@ -132,13 +179,8 @@ export default function MapView({
   };
 
   const fitAllBounds = () => {
-    const map = mapInstanceRef.current;
-    if (!map) return;
     if (onSelectDay) onSelectDay(null);
-    const allCoords = planSegments.flatMap((s) => s.coords || []);
-    if (allCoords.length >= 2) {
-      map.fitBounds(L.latLngBounds(allCoords), { padding: [55, 55], animate: true, duration: 0.8 });
-    }
+    fitCurrentRouteOverview(true);
   };
 
   // Focus on specific day segment or POI
